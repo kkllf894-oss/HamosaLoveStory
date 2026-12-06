@@ -1,0 +1,11 @@
+@inject Microsoft.Extensions.Options.IOptions<HamosaLoveStory.Models.SitePersonalizationOptions> Personalization
+<div class="love-words" aria-hidden="true">
+    @for (var index = 0; index < Personalization.Value.FloatingWords.Count; index++)
+    {
+        var word = Personalization.Value.FloatingWords[index];
+        var x = 8 + (index * 23 % 84);
+        var delay = 2 + index * 3;
+        var duration = 24 + index % 6;
+        <span lang="ar" dir="rtl" style="--word-x:@(x)%;--word-delay:-@(delay)s;--word-duration:@(duration)s">@word <b>♥</b></span>
+    }
+</div>

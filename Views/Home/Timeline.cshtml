@@ -1,0 +1,48 @@
+@model HamosaLoveStory.Models.TimelineViewModel
+@{
+    ViewData["Title"] = "Our Love Story";
+}
+<section class="timeline-page" aria-labelledby="timeline-title">
+    <header class="timeline-nav">
+        <a class="wordmark" asp-controller="Home" asp-action="Welcome" aria-label="Back to welcome">our little world <span>♥</span></a>
+        <form asp-controller="Home" asp-action="Lock" method="post">@Html.AntiForgeryToken()<button type="submit" class="lock-link">Close our world <span aria-hidden="true">↗</span></button></form>
+    </header>
+
+    <div class="timeline-intro timeline-reveal">
+        <p class="eyebrow"><span class="eyebrow-line"></span> THE BEGINNING OF US <span class="eyebrow-line"></span></p>
+        <h1 id="timeline-title">A story written<br /><em>one moment at a time.</em></h1>
+        <p class="timeline-lede">Some days become part of your forever.</p>
+    </div>
+
+    <section class="counter-panel timeline-reveal" aria-labelledby="counter-title">
+        <div class="counter-flourish" aria-hidden="true">✦ <span>♥</span> ✦</div>
+        <p class="eyebrow" id="counter-title">TIME SINCE OUR STORY BEGAN</p>
+        <div class="counter" data-relationship-counter data-start-date="@(Model.RelationshipStartDate?.ToString("yyyy-MM-dd") ?? "")" role="timer" aria-live="off">
+            <div class="counter-unit"><span class="counter-value" data-days>—</span><span class="counter-label">days</span></div>
+            <span class="counter-separator" aria-hidden="true">:</span>
+            <div class="counter-unit"><span class="counter-value" data-hours>—</span><span class="counter-label">hours</span></div>
+            <span class="counter-separator" aria-hidden="true">:</span>
+            <div class="counter-unit"><span class="counter-value" data-minutes>—</span><span class="counter-label">minutes</span></div>
+            <span class="counter-separator" aria-hidden="true">:</span>
+            <div class="counter-unit"><span class="counter-value" data-seconds>—</span><span class="counter-label">seconds</span></div>
+        </div>
+        <p class="counter-caption">@(Model.RelationshipStartDate.HasValue ? "and every second is ours" : "Add your relationship start date to the private configuration.")</p>
+    </section>
+
+    <div class="timeline-heading timeline-reveal"><span class="eyebrow-line"></span><p class="eyebrow">LITTLE MOMENTS, FOREVER MINE</p><span class="eyebrow-line"></span></div>
+    <ol class="love-timeline">
+        @for (var index = 0; index < Model.Events.Count; index++)
+        {
+            <li class="timeline-item @(index % 2 == 0 ? "timeline-left" : "timeline-right") timeline-reveal" style="--event-index:@index">
+                <span class="timeline-node" aria-hidden="true"><span>@((index + 1).ToString("00"))</span></span>
+                <partial name="_TimelineEvent" model="Model.Events[index]" />
+            </li>
+        }
+    </ol>
+    <footer class="timeline-footer timeline-reveal"><span>AND OUR STORY IS STILL UNFOLDING</span><span class="footer-heart">♥</span><a asp-controller="Home" asp-action="Gallery">OPEN OUR MEMORIES GALLERY ↗</a><a asp-controller="Home" asp-action="Song">LISTEN TO OUR SONG ♫</a><a asp-controller="Home" asp-action="Letter">A LETTER FOR YOU ✉</a><a asp-controller="Home" asp-action="Welcome">BACK TO OUR LITTLE WORLD ↑</a></footer>
+</section>
+<partial name="_PhotoMosaic" />
+<partial name="_FloatingLoveWords" />
+<partial name="_BackgroundSong" />
+<div class="particle-field" data-particle-field aria-hidden="true"></div>
+<script src="~/js/timeline.js" asp-append-version="true" defer></script>

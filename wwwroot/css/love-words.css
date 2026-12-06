@@ -1,0 +1,8 @@
+.love-words{position:fixed;z-index:2;inset:0;overflow:hidden;pointer-events:none;contain:layout paint}
+.love-words span{position:absolute;left:var(--word-x);bottom:-4rem;display:inline-flex;align-items:center;gap:.5em;max-width:min(92vw,440px);padding:.56rem .9rem;border:1px solid rgba(217,189,138,.17);border-radius:999px;background:linear-gradient(110deg,rgba(43,20,31,.36),rgba(25,15,19,.28));box-shadow:0 5px 22px rgba(0,0,0,.1);color:rgba(244,233,220,.58);font:500 clamp(11px,1.2vw,14px)/1.5 'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,sans-serif;white-space:nowrap;animation:love-word-rise var(--word-duration) linear infinite var(--word-delay);will-change:transform,opacity}
+.love-words b{color:#dfa9ad;font-size:1.12em;text-shadow:0 0 13px rgba(223,169,173,.55);font-weight:400}
+@keyframes love-word-rise{0%{opacity:0;transform:translate3d(-50%,0,0) rotate(-2deg)}10%{opacity:.72}74%{opacity:.52}100%{opacity:0;transform:translate3d(calc(-50% + 18px),-115vh,0) rotate(2deg)}}
+.love-words span:nth-child(3n + 2),.love-words span:nth-child(3n){top:-4rem;bottom:auto;animation-name:love-word-fall}
+@keyframes love-word-fall{0%{opacity:0;transform:translate3d(-50%,0,0) rotate(2deg)}10%{opacity:.68}74%{opacity:.48}100%{opacity:0;transform:translate3d(calc(-50% - 16px),115vh,0) rotate(-2deg)}}
+@media(max-width:600px){.love-words span{left:50%;max-width:94vw;padding:.45rem .72rem;font-size:11px}.love-words span:nth-child(2n){margin-left:-4vw}.love-words span:nth-child(3n){margin-left:4vw}}
+@media(prefers-reduced-motion:reduce){.love-words{display:none}}

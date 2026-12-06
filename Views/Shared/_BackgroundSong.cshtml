@@ -1,0 +1,13 @@
+@inject HamosaLoveStory.Services.SongContentService SongContent
+@{
+    var song = SongContent.GetPlayer();
+    var startImmediately = ViewData["StartBackgroundSong"] is true;
+}
+@if (song.AudioAvailable)
+{
+    <div class="background-song" data-background-song data-start-immediately="@startImmediately.ToString().ToLowerInvariant()" role="group" aria-label="Background song controls">
+        <button class="background-song-toggle" type="button" data-background-toggle aria-label="Play our song" aria-pressed="false"><span aria-hidden="true">♫</span></button>
+        <span class="background-song-status" data-background-status role="status" aria-live="polite">أغنيتنا</span>
+    </div>
+}
+<script src="~/js/background-music.js" asp-append-version="true" defer></script>

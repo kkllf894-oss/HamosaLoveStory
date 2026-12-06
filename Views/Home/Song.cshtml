@@ -1,0 +1,97 @@
+@model HamosaLoveStory.Models.SongPlayerViewModel
+@{
+    ViewData["Title"] = "Our Song";
+}
+<section class="song-page" aria-labelledby="song-page-title">
+    <header class="song-nav">
+        <a class="wordmark" asp-controller="Home" asp-action="Timeline" aria-label="Back to our story">our little world <span>♥</span></a>
+        <form asp-controller="Home" asp-action="Lock" method="post">@Html.AntiForgeryToken()<button type="submit" class="lock-link">Close our world <span aria-hidden="true">↗</span></button></form>
+    </header>
+
+    <div class="song-intro">
+        <p class="eyebrow"><span class="eyebrow-line"></span> THE SOUNDTRACK OF US <span class="eyebrow-line"></span></p>
+        <h1 id="song-page-title" class="song-page-title">A song that<br /><em>sounds like you.</em></h1>
+        <p class="song-arabic-title" lang="ar" dir="rtl">@Model.Title</p>
+    </div>
+
+    <section class="music-player" aria-label="Custom music player">
+        <div class="player-topline"><span>OUR LITTLE WORLD</span><span class="topline-spark" aria-hidden="true">✦</span><span>SIDE A · ALWAYS</span></div>
+        <div class="player-body">
+            <div class="record-side">
+                <div class="record-scene" aria-label="Abstract album artwork and vinyl record">
+                    <div class="record-halo" aria-hidden="true"></div>
+                    <div class="vinyl-disc" data-vinyl aria-hidden="true">
+                        <span class="vinyl-groove groove-one"></span><span class="vinyl-groove groove-two"></span><span class="vinyl-groove groove-three"></span>
+                        <span class="vinyl-label"><i>♥</i></span>
+                        <span class="vinyl-shine"></span>
+                    </div>
+                    <figure class="album-cover">
+                        <img src="@Url.Content(Model.CoverUrl)" width="320" height="320" alt="Album cover artwork" />
+                        <figcaption><span>OUR SONG</span><span lang="ar" dir="rtl">@Model.Title</span><i>♥</i></figcaption>
+                    </figure>
+                    <div class="record-orbit" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <div class="player-console">
+                <p class="console-kicker"><span class="live-indicator" aria-hidden="true"></span> A LITTLE PIECE OF FOREVER</p>
+                <h2 class="track-title" lang="ar" dir="rtl">@Model.Title</h2>
+                <p class="artist-name">@(string.IsNullOrWhiteSpace(Model.ArtistName) ? "Artist name can be added in Music settings." : Model.ArtistName)</p>
+
+                <div class="sound-waves" data-sound-waves aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+
+                @if (Model.AudioAvailable)
+                {
+                    <audio id="song-audio" preload="metadata" src="@Url.Content(Model.AudioUrl)" data-audio-available="true"></audio>
+                }
+                else
+                {
+                    <audio id="song-audio" preload="none" data-audio-available="false"></audio>
+                }
+
+                <div class="song-status @(Model.AudioAvailable ? "is-loading" : "is-missing")" data-song-status role="status" aria-live="polite" aria-busy="@Model.AudioAvailable.ToString().ToLowerInvariant()">
+                    @if (Model.AudioAvailable)
+                    {
+                        <span class="status-spinner" aria-hidden="true"></span><span data-status-text>Loading your song’s details…</span>
+                    }
+                    else
+                    {
+                        <span class="status-heart" aria-hidden="true">♡</span><span data-status-text>Your song will be here when you add the MP3.</span>
+                    }
+                </div>
+
+                <div class="seek-block">
+                    <input class="seek-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek through the song" data-seek @(Model.AudioAvailable ? null : "disabled") />
+                    <div class="time-row"><time data-current-time>0:00</time><span class="time-center-dot" aria-hidden="true">·</span><time data-total-time>--:--</time></div>
+                </div>
+
+                <div class="main-controls">
+                    <span class="control-side-label">PLAY OUR SONG</span>
+                    <button class="play-control" type="button" data-play aria-label="Play song" aria-pressed="false" @(Model.AudioAvailable ? null : "disabled")>
+                        <svg class="play-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9 6.1a1.2 1.2 0 0 1 0 2l-9 6.1c-.7.5-1.6 0-1.6-.9V5.8Z" /></svg>
+                        <svg class="pause-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.4v13H7zM13.6 5.5H17v13h-3.4z" /></svg>
+                    </button>
+                    <span class="control-side-label control-side-right">A MOMENT TO KEEP</span>
+                </div>
+
+                <div class="volume-controls">
+                    <button class="mute-control" type="button" data-mute aria-label="Mute volume" aria-pressed="false" @(Model.AudioAvailable ? null : "disabled")>
+                        <svg class="volume-on-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"/></svg>
+                        <svg class="volume-muted-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+                    </button>
+                    <input class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Song volume" data-volume @(Model.AudioAvailable ? null : "disabled") />
+                    <span class="volume-label">VOLUME</span>
+                </div>
+            </div>
+        </div>
+        <div class="player-bottomline"><span>MADE OF LITTLE MOMENTS</span><span class="bottom-heart" aria-hidden="true">♥</span><span>MADE FOR YOU</span></div>
+    </section>
+
+    <p class="song-file-note">When you have it ready, place your MP3 at <code>wwwroot/music/our-song.mp3</code>.</p>
+    <footer class="song-footer"><a asp-controller="Home" asp-action="Gallery">← BACK TO OUR MEMORIES</a><span class="footer-heart" aria-hidden="true">♥</span><a asp-controller="Home" asp-action="Letter">A LETTER FOR YOU ✉</a><a asp-controller="Home" asp-action="Timeline">BACK TO OUR STORY ↑</a></footer>
+</section>
+<partial name="_PhotoMosaic" />
+<partial name="_FloatingLoveWords" />
+<script src="~/js/song-player.js" asp-append-version="true" defer></script>

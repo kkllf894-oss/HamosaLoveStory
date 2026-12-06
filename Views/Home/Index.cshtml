@@ -1,0 +1,31 @@
+@model HamosaLoveStory.Models.UnlockViewModel
+@inject Microsoft.Extensions.Options.IOptions<HamosaLoveStory.Models.SitePersonalizationOptions> Personalization
+@{ ViewData["Title"] = "A little secret"; var displayName = Personalization.Value.DisplayName; }
+<section class="entry-screen" aria-labelledby="entry-title">
+    <div class="entry-topline"><span class="topline-rule"></span><span>JUST FOR YOU</span><span class="topline-rule"></span></div>
+    <div class="entry-card">
+        <div class="seal-wrap" aria-hidden="true"><span class="seal-halo"></span><svg class="seal-heart" viewBox="0 0 100 100"><path d="M50 82S15 61 15 37c0-13 9-22 22-22 7 0 13 4 17 11 4-7 10-11 17-11 13 0 22 9 22 22 0 24-35 45-43 45Z" /></svg><span class="seal-spark spark-one">✦</span><span class="seal-spark spark-two">✧</span></div>
+        <p class="eyebrow">A note from my heart</p>
+        <h1 id="entry-title">Someone has prepared<br /><em>something special</em> for you...</h1>
+        <p class="entry-copy">A little world, made with love and meant only for you.</p>
+        <div class="envelope"><div class="envelope-flap"></div><div class="envelope-letter" lang="ar" dir="rtl"><span>@Personalization.Value.UnlockEnvelopeSalutation</span><i>@Personalization.Value.UnlockEnvelopeMessage</i></div><div class="envelope-front"></div><div class="envelope-seal" aria-hidden="true">♥</div></div>
+        <form asp-controller="Home" asp-action="Index" method="post" class="unlock-form">
+            @Html.AntiForgeryToken()
+            <label asp-for="Password" class="visually-hidden"></label>
+            <div class="input-wrap"><input asp-for="Password" class="secret-input" placeholder="Enter our little secret" autocomplete="current-password" aria-describedby="unlock-message" /><span class="input-lock" aria-hidden="true">✧</span></div>
+            <span asp-validation-for="Password" class="field-error"></span>
+            <button class="button button-primary" type="submit"><span>Unlock My Heart</span><span aria-hidden="true">♡</span></button>
+        </form>
+    </div>
+    <footer class="entry-footer"><span>MADE WITH ALL MY LOVE</span><span class="footer-heart">♥</span><span>FOR @displayName</span></footer>
+</section>
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div id="unlock-message" class="wrong-password-toast" data-wrong-password role="alert" aria-live="assertive" lang="ar" dir="rtl">
+        <span class="wrong-password-heart" aria-hidden="true">♥</span>
+        <p>@Model.Message</p>
+        <button type="button" data-dismiss-wrong-password aria-label="إغلاق التنبيه">×</button>
+    </div>
+}
+<script src="~/js/wrong-password.js" asp-append-version="true" defer></script>
+<script src="~/js/unlock.js" asp-append-version="true" defer></script>

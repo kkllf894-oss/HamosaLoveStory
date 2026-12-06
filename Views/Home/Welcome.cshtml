@@ -1,0 +1,29 @@
+@inject Microsoft.Extensions.Options.IOptions<HamosaLoveStory.Models.SitePersonalizationOptions> Personalization
+@{ var displayName = Personalization.Value.DisplayName; ViewData["Title"] = $"Welcome, {displayName}"; }
+<section class="welcome-screen" aria-labelledby="welcome-title">
+    <div class="welcome-nav"><span class="wordmark">our little world <span>♥</span></span><form asp-controller="Home" asp-action="Lock" method="post">@Html.AntiForgeryToken()<button type="submit" class="lock-link">Close our world <span aria-hidden="true">↗</span></button></form></div>
+    <div class="welcome-content">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A PLACE THAT IS OURS <span class="eyebrow-line"></span></p>
+        <div class="welcome-orbit" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="orbit-heart">♥</span><span class="orbit-dot"></span></div>
+        <h1 id="welcome-title">Welcome to<br /><em>Our Little World,</em><br /><span class="name-accent">@displayName <b>♡</b></span></h1>
+        <p class="welcome-subtitle">@Personalization.Value.WelcomeSubtitleFirstLine<br class="mobile-break" /> @Personalization.Value.WelcomeSubtitleSecondLine</p>
+        <a class="button button-primary enter-button" asp-controller="Home" asp-action="Timeline"><span>Enter Our Story</span><span aria-hidden="true">↓</span></a>
+        <p class="welcome-note">A thousand little moments. One very big love.</p>
+    </div>
+    <div class="welcome-bottom"><span>YOUR STORY BEGINS HERE</span><span class="bottom-line"></span><span>01 — ALWAYS</span></div>
+</section>
+<dialog class="dedication-dialog" open data-dedication-dialog aria-labelledby="dedication-title" lang="ar" dir="rtl">
+    <div class="dedication-card">
+        <span class="dedication-spark dedication-spark-one" aria-hidden="true">✧</span>
+        <span class="dedication-spark dedication-spark-two" aria-hidden="true">✦</span>
+        <div class="dedication-heart-orbit" aria-hidden="true"><span class="dedication-heart">♥</span></div>
+        <p class="dedication-kicker">@Personalization.Value.DedicationSalutation</p>
+        <h2 id="dedication-title">@Personalization.Value.DedicationTitle</h2>
+        <p class="dedication-copy">@Personalization.Value.DedicationCopy</p>
+        <button type="button" class="dedication-continue" data-dismiss-dedication data-start-music>@Personalization.Value.DedicationContinue <span aria-hidden="true">♡</span></button>
+    </div>
+</dialog>
+<partial name="_PhotoMosaic" />
+<partial name="_FloatingLoveWords" />
+<partial name="_BackgroundSong" />
+<script src="~/js/welcome.js" asp-append-version="true" defer></script>

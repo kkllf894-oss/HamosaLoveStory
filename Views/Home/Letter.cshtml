@@ -1,0 +1,55 @@
+@model HamosaLoveStory.Models.LetterViewModel
+@{
+    ViewData["Title"] = "A Letter For You";
+}
+<section class="letter-page" aria-labelledby="letter-title">
+    <header class="letter-nav">
+        <a class="wordmark" asp-controller="Home" asp-action="Timeline">our little world <span>♥</span></a>
+        <form asp-controller="Home" asp-action="Lock" method="post">@Html.AntiForgeryToken()<button type="submit" class="lock-link">Close our world <span aria-hidden="true">↗</span></button></form>
+    </header>
+
+    <div class="letter-intro" data-letter-intro>
+        <p class="eyebrow"><span class="eyebrow-line"></span> SOMETHING FROM THE HEART <span class="eyebrow-line"></span></p>
+        <h1 id="letter-title">@Model.IntroductoryMessage</h1>
+        <p class="letter-prompt">A little note, written just for you.</p>
+    </div>
+
+    <div class="letter-stage" data-letter-stage>
+        <button class="envelope-button" type="button" data-open-letter aria-expanded="false" aria-controls="love-letter" aria-label="Open your letter">
+            <span class="envelope-glow" aria-hidden="true"></span>
+            <span class="envelope" aria-hidden="true">
+                <span class="envelope-back"></span>
+                <span class="letter-preview"><span>For you,</span><i>with love</i></span>
+                <span class="envelope-flap"></span>
+                <span class="envelope-pocket"></span>
+                <span class="wax-seal">H</span>
+            </span>
+            <span class="envelope-instruction">CLICK TO OPEN <span aria-hidden="true">✦</span></span>
+        </button>
+
+        <article class="love-letter" id="love-letter" aria-label="Your letter" hidden>
+            <div class="paper-top-mark" aria-hidden="true">✦ &nbsp; A NOTE FOR YOU &nbsp; ✦</div>
+            <div class="paper-rule" aria-hidden="true"></div>
+            <p class="letter-body" data-letter-body lang="ar" dir="auto" aria-live="off" aria-hidden="true"></p>
+            @if (!string.IsNullOrWhiteSpace(Model.Body))
+            {
+                <span class="visually-hidden">@Model.Body</span>
+            }
+            <p class="letter-empty-note" data-letter-empty lang="ar" dir="rtl" hidden>رسالتك مستنية كلماتك. اكتبها في الملف <code>Content/letter-ar.txt</code> بترميز UTF-8.</p>
+            <p class="letter-signoff" data-letter-signoff hidden>@Model.ClosingMessage</p>
+            <span class="paper-heart" aria-hidden="true">♥</span>
+        </article>
+    </div>
+
+    <footer class="letter-footer">
+        <a asp-controller="Home" asp-action="Song">← OUR SONG</a>
+        <span class="footer-heart" aria-hidden="true">♥</span>
+        <a asp-controller="Home" asp-action="Welcome">BACK TO OUR LITTLE WORLD ↑</a>
+    </footer>
+</section>
+<partial name="_PhotoMosaic" />
+<partial name="_FloatingLoveWords" />
+<partial name="_BackgroundSong" />
+<div class="letter-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<script type="application/json" id="letter-content">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Body))</script>
+<script src="~/js/letter.js" asp-append-version="true" defer></script>

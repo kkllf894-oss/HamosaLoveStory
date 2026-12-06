@@ -1,0 +1,12 @@
+@inject HamosaLoveStory.Services.MemoryGalleryService MemoryGallery
+@{
+    var mosaicPhotos = MemoryGallery.GetGallery().Photos.Take(4).ToArray();
+    var mosaicClasses = new[] { "mosaic-one", "mosaic-two", "mosaic-three", "mosaic-four" };
+}
+<div class="photo-mosaic" aria-hidden="true">
+    @for (var index = 0; index < mosaicPhotos.Length; index++)
+    {
+        var imageUrl = Url.Content("~/images/memories/" + mosaicPhotos[index].ImageFile);
+        <img class="photo-mosaic-image @mosaicClasses[index]" src="@imageUrl" alt="" loading="lazy" decoding="async" />
+    }
+</div>

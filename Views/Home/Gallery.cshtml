@@ -1,0 +1,102 @@
+@model HamosaLoveStory.Models.MemoryGalleryViewModel
+@inject Microsoft.Extensions.Options.IOptions<HamosaLoveStory.Models.SitePersonalizationOptions> Personalization
+@{
+    ViewData["Title"] = "Our Memories";
+}
+<section class="memories-page" aria-labelledby="memories-title">
+    <header class="memories-nav">
+        <a class="wordmark" asp-controller="Home" asp-action="Timeline" aria-label="Back to our story">our little world <span>♥</span></a>
+        <form asp-controller="Home" asp-action="Lock" method="post">@Html.AntiForgeryToken()<button type="submit" class="lock-link">Close our world <span aria-hidden="true">↗</span></button></form>
+    </header>
+
+    <div class="memories-intro memory-reveal">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A COLLECTION OF US <span class="eyebrow-line"></span></p>
+        <h1 id="memories-title">Every Picture<br /><em>Has A Story</em></h1>
+        <p class="memories-subtitle">@Personalization.Value.GallerySubtitle</p>
+        <span class="intro-heart" aria-hidden="true">♥</span>
+    </div>
+
+    <div class="album-note memory-reveal"><span class="album-rule"></span><span>OUR LITTLE MOMENTS, HELD CLOSE</span><span class="album-rule"></span></div>
+    <div class="gallery-controls memory-reveal" aria-label="Gallery controls">
+        <button type="button" data-gallery-previous aria-label="Scroll to previous memories">‹</button>
+        <span lang="ar" dir="rtl">اسحبي الصور عشان تشوفي كل الحكاية</span>
+        <button type="button" data-gallery-next aria-label="Scroll to next memories">›</button>
+    </div>
+    <div class="memory-gallery" data-memory-gallery aria-label="Our memories photo gallery">
+        @for (var index = 0; index < Model.Photos.Count; index++)
+        {
+            var photo = Model.Photos[index];
+            var imageUrl = Url.Content($"~/images/memories/{photo.ImageFile}");
+            var caption = string.IsNullOrWhiteSpace(photo.Caption) ? "" : photo.Caption;
+            var date = photo.Date?.ToString("dd/MM/yyyy") ?? "";
+            <article class="memory-card memory-reveal" style="--card-index:@index">
+                <div class="memory-card-inner">
+                    <div class="memory-face memory-front">
+                        <button type="button" class="polaroid-image memory-photo-open @(photo.IsPlaceholder ? "is-placeholder" : "")" data-memory-flip aria-expanded="false" aria-controls="memory-back-@index" aria-label="Flip memory @(index + 1)">
+                            <img src="@imageUrl" alt="@photo.AltText" width="@photo.Width" height="@photo.Height" loading="lazy" decoding="async" sizes="(max-width: 560px) 88vw, (max-width: 900px) 42vw, 24vw" />
+                            <span class="photo-corner" aria-hidden="true">↻</span>
+                        </button>
+                        <div class="polaroid-caption @(string.IsNullOrWhiteSpace(photo.Caption) ? "" : "has-caption")">
+                            @if (!string.IsNullOrWhiteSpace(photo.Caption))
+                            {
+                                <p>@photo.Caption</p>
+                            }
+                            else if (photo.IsPlaceholder)
+                            {
+                                <p class="caption-placeholder">Your memory, waiting here</p>
+                            }
+                            else
+                            {
+                                <p class="caption-placeholder" aria-hidden="true">&nbsp;</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(date))
+                            {
+                                <time datetime="@photo.Date?.ToString("yyyy-MM-dd")">@date</time>
+                            }
+                        </div>
+                        <span class="card-index" aria-hidden="true">@((index + 1).ToString("00"))</span>
+                    </div>
+                    <div class="memory-face memory-back" id="memory-back-@index" lang="ar" dir="rtl" aria-hidden="true" inert>
+                        <span class="memory-back-flourish" aria-hidden="true">✦ &nbsp; ♥ &nbsp; ✦</span>
+                        <p>@photo.FlipMessage</p>
+                        <button type="button" class="memory-view-button" data-memory-open data-index="@index" data-src="@imageUrl" data-alt="@photo.AltText" data-caption="@caption" data-date="@date" data-date-iso="@(photo.Date?.ToString("yyyy-MM-dd") ?? "")" data-placeholder="@photo.IsPlaceholder.ToString().ToLowerInvariant()">شوفي الصورة كاملة <span aria-hidden="true">↗</span></button>
+                        <button type="button" class="memory-flip-back" data-memory-unflip>ارجعي للصورة</button>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+
+    <footer class="memories-footer memory-reveal">
+        <a asp-controller="Home" asp-action="Timeline">← BACK TO OUR STORY</a>
+        <span class="footer-heart" aria-hidden="true">♥</span>
+        <a asp-controller="Home" asp-action="Song">LISTEN TO OUR SONG ♫</a>
+        <a asp-controller="Home" asp-action="Letter">A LETTER FOR YOU ✉</a>
+        <span>MORE MOMENTS TO COME</span>
+    </footer>
+</section>
+<partial name="_PhotoMosaic" />
+<partial name="_FloatingLoveWords" />
+<partial name="_BackgroundSong" />
+
+<dialog class="memory-lightbox" id="memory-lightbox" aria-label="Memory photo viewer">
+    <div class="lightbox-header">
+        <span class="lightbox-mark">OUR LITTLE WORLD <i aria-hidden="true">♥</i></span>
+        <span class="lightbox-count" data-lightbox-count aria-live="polite"></span>
+        <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close photo viewer">×</button>
+    </div>
+    <div class="lightbox-stage">
+        <button class="lightbox-arrow lightbox-previous" type="button" data-lightbox-previous aria-label="Previous photo"><span aria-hidden="true">‹</span></button>
+        <img class="lightbox-image" data-lightbox-image alt="" width="1200" height="900" decoding="async" />
+        <button class="lightbox-arrow lightbox-next" type="button" data-lightbox-next aria-label="Next photo"><span aria-hidden="true">›</span></button>
+    </div>
+    <div class="lightbox-caption" aria-live="polite">
+        <p data-lightbox-caption></p>
+        <time data-lightbox-date></time>
+        <span data-lightbox-placeholder>One of your memories belongs here.</span>
+    </div>
+    <p class="lightbox-hint">USE THE ARROW KEYS TO WANDER THROUGH OUR MOMENTS <span>·</span> ESC TO CLOSE</p>
+</dialog>
+
+<div class="memory-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<script src="~/js/gallery.js" asp-append-version="true" defer></script>
