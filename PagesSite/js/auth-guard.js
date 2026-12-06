@@ -3,8 +3,10 @@
     location.replace('login.html');
     return;
   }
+  if (window.parent !== window) return;
   const audioPath = 'assets/music/vidssave.com%20Amr%20Diab%20-%20Kol%20Hayaty%20(Official%20Lyric%20Video)%20_%20(%D9%83%D9%84%D9%85%D8%A7%D8%AA)%20%D8%B9%D9%85%D8%B1%D9%88%20%D8%AF%D9%8A%D8%A7%D8%A8%20-%20%D9%83%D9%84%20%D8%AD%D9%8A%D8%A7%D8%AA%D9%8A%2048KBPS-clip.mp3';
   const audio = new Audio(audioPath);
+  window.hamosaSharedAudio = audio;
   audio.loop = true;
   audio.volume = Number(localStorage.getItem('hamosa-volume') || 0.8);
   audio.addEventListener('loadedmetadata', () => {
@@ -16,7 +18,7 @@
     audio.addEventListener('loadedmetadata', () => {
       const t = Number(localStorage.getItem('hamosa-time') || 0);
       if (t < audio.duration) audio.currentTime = t;
-      audio.play().catch(() => { button.textContent = '♫'; });
+      audio.play().catch(() => {});
     }, { once: true });
   }
   const player = document.createElement('aside');

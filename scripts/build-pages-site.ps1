@@ -57,9 +57,24 @@ Copy-Item (Join-Path $site 'js/login.js') $jsOut -Force
 Copy-Item (Join-Path $site 'js/auth-guard.js') $jsOut -Force
 Copy-Item (Join-Path $site 'css/login.css') $cssOut -Force
 Copy-Item (Join-Path $site 'login.html') $out -Force
-Get-ChildItem $out -Filter '*.html' | Where-Object Name -ne 'login.html' | ForEach-Object {
+Get-ChildItem $out -Filter '*.html' | Where-Object { $_.Name -notin @('login.html','app.html') } | ForEach-Object {
   $html=Get-Content -Raw $_.FullName
   if($html -notmatch 'auth-guard.js') { $html=$html.Replace('</body>','<script src="assets/js/auth-guard.js" defer></script></body>'); [System.IO.File]::WriteAllText($_.FullName, $html, [System.Text.UTF8Encoding]::new($false)) }
 }
 $indexRedirect = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=login.html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hamosa</title></head><body><script>location.replace("login.html")</script><a href="login.html">Continue</a></body></html>'
 [System.IO.File]::WriteAllText((Join-Path $out 'index.html'), $indexRedirect, [System.Text.UTF8Encoding]::new($false))
+$app=Join-Path $output 'app.html'
+Copy-Item (Join-Path $pagesSource 'app.html') $output -Force
+Copy-Item (Join-Path $pagesSource 'js/app-shell.js') $jsOutput -Force
+Copy-Item (Join-Path $pagesSource 'js/song-shell-bridge.js') $jsOutput -Force
+$mp3=Get-ChildItem (Join-Path $pagesSource 'assets/music') -Filter '*.mp3' | Select-Object -First 1
+if(-not $mp3){throw 'Approved MP3 is missing from PagesSite assets.'}
+Copy-Item $mp3.FullName (Join-Path $musicOutput 'our-song.mp3') -Force
+Get-ChildItem $musicOutput -File | Where-Object Name -ne 'our-song.mp3' | Remove-Item -Force
+$song=Join-Path $output 'song.html'
+$h=Get-Content -Raw $song
+$h=$h.Replace('<script src="assets/js/song-player.js" defer></script>','<script src="assets/js/song-shell-bridge.js" defer></script>')
+$h=[regex]::Replace($h,'<audio id="song-audio"[^>]*></audio>','')
+[System.IO.File]::WriteAllText($song,$h,[System.Text.UTF8Encoding]::new($false))
+$index='<meta http-equiv="refresh" content="0;url=app.html"><script>location.replace("app.html")</script>'
+[System.IO.File]::WriteAllText((Join-Path $output 'index.html'),"<!doctype html><html><head><meta charset=`"utf-8`">$index<title>Hamosa</title></head><body><a href=`"app.html`">Enter</a></body></html>",[System.Text.UTF8Encoding]::new($false))
