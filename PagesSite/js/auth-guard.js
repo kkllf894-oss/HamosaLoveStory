@@ -12,12 +12,18 @@
     if (t < audio.duration) audio.currentTime = t;
   });
   audio.addEventListener('timeupdate', () => localStorage.setItem('hamosa-time', audio.currentTime));
-  if (localStorage.getItem('hamosa-playing') === 'yes') audio.play().catch(() => {});
+  if (localStorage.getItem('hamosa-music-playing') === 'yes') {
+    audio.addEventListener('loadedmetadata', () => {
+      const t = Number(localStorage.getItem('hamosa-time') || 0);
+      if (t < audio.duration) audio.currentTime = t;
+      audio.play().catch(() => { button.textContent = '♫'; });
+    }, { once: true });
+  }
   const player = document.createElement('aside');
   player.style.cssText = 'position:fixed;z-index:999;bottom:14px;left:14px;background:#21151e;border:1px solid #d6b477;border-radius:22px;padding:8px 12px;color:#fff;display:flex;gap:10px;align-items:center;font:13px Tahoma';
   player.innerHTML = '<button type="button">♫</button><span lang="ar">يا أحلى حاجة في عمري</span><input aria-label="Volume" type="range" min="0" max="1" step=".05" value=".8">';
   document.body.append(player);
   const button = player.querySelector('button');
-  button.onclick = () => audio.paused ? audio.play().then(() => { button.textContent = 'Ⅱ'; localStorage.setItem('hamosa-playing','yes'); }).catch(() => {}) : (audio.pause(), button.textContent='♫', localStorage.setItem('hamosa-playing','no'));
+  button.onclick = () => audio.paused ? audio.play().then(() => { button.textContent = 'Ⅱ'; localStorage.setItem('hamosa-music-playing','yes'); }).catch(() => {}) : (audio.pause(), button.textContent='♫', localStorage.setItem('hamosa-music-playing','no'));
   player.querySelector('input').oninput = e => { audio.volume = Number(e.target.value); localStorage.setItem('hamosa-volume', audio.volume); };
 })();
