@@ -29,3 +29,14 @@ Use the HTTPS forwarding URL printed by ngrok. The app processes trusted loopbac
 The timeline, gallery, song, and letter pages require an unlocked session. Session cookies are HTTP-only, SameSite strict, and expire after 30 minutes of inactivity. Password attempts are limited to five per 15 minutes per client IP. Gallery images, music files, and the personal album cover return 404 before unlock and are sent with `Cache-Control: private, no-store`.
 
 Never commit passwords, User Secrets, local settings, private letter text, personal photos, music, or personal cover art. `appsettings.example.json` contains neutral sample values only. `Hamosa__Password` is the environment variable name for a separately managed runtime secret; never place its value in a file committed to Git.
+
+## Deploy a shareable site with GitHub Actions and Render
+
+GitHub Pages cannot run this ASP.NET Core MVC application. The included `render.yaml` and `Dockerfile` prepare a free Render web service; Render provides HTTPS and its free service sleeps after 15 minutes without traffic. The first visit after sleep can take about a minute to wake. No paid plan is configured.
+
+1. Sign in to Render and connect the private `kkllf894-oss/HamosaLoveStory` GitHub repository. Create the service from the repository's Blueprint using `render.yaml`.
+2. Set the required `Hamosa__Password` secret in Render's environment settings. Do not add its value to GitHub, a workflow file, or a committed configuration file.
+3. Copy the service's Deploy Hook URL from its Render settings and add it to the GitHub repository as the Actions secret `RENDER_DEPLOY_HOOK_URL`.
+4. Pushes to `main` run a .NET 8 build; after it succeeds, the workflow requests a Render deploy. The deployment URL appears in the Render service dashboard after its first successful deploy.
+
+The Docker build explicitly excludes local settings, the Arabic letter, personal photos, cover art, music, and data-protection keys. Consequently, a deployment from this privacy-safe repository does not contain those personal assets or content. Do not upload those files or enter personal letter text into Render until you have decided that you want that content stored by the hosting provider. The hosted app needs its own `Hamosa__Password` value before it can serve protected pages.

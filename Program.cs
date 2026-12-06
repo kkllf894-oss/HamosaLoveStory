@@ -26,6 +26,9 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
     options.IdleTimeout = TimeSpan.FromMinutes(30);
 });
 builder.Services.AddRateLimiter(options =>
@@ -61,9 +64,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 // ngrok and other local reverse proxies forward the public scheme and client IP.
-// Forwarded headers run first so HTTPS redirects and login throttling see them.
+// Forwarded headers run first so login throttling sees the client address.
 app.UseForwardedHeaders();
-app.UseHttpsRedirection();
+// Render terminates TLS at its edge. The service's external URL is HTTPS, while
+// requests between Render's edge and this container use HTTP.
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseRouting();
 app.UseSession();
 app.UseRateLimiter();
