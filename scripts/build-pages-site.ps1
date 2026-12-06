@@ -46,3 +46,20 @@ $musicCount = Copy-TreeContents (Join-Path $pagesSource 'assets/music') $musicOu
 Set-Content -LiteralPath (Join-Path $output '.nojekyll') -Value '' -NoNewline
 
 Write-Output "Built public static site at $output"
+$ErrorActionPreference='Stop'
+$root=Split-Path -Parent $PSScriptRoot
+$site=Join-Path $root 'PagesSite'
+$out=Join-Path $site 'build'
+$jsOut=Join-Path $out 'assets/js'
+$cssOut=Join-Path $out 'assets/css'
+New-Item -ItemType Directory -Force $jsOut,$cssOut | Out-Null
+Copy-Item (Join-Path $site 'js/login.js') $jsOut -Force
+Copy-Item (Join-Path $site 'js/auth-guard.js') $jsOut -Force
+Copy-Item (Join-Path $site 'css/login.css') $cssOut -Force
+Copy-Item (Join-Path $site 'login.html') $out -Force
+Get-ChildItem $out -Filter '*.html' | Where-Object Name -ne 'login.html' | ForEach-Object {
+  $html=Get-Content -Raw $_.FullName
+  if($html -notmatch 'auth-guard.js') { $html=$html.Replace('</body>','<script src="assets/js/auth-guard.js" defer></script></body>'); [System.IO.File]::WriteAllText($_.FullName, $html, [System.Text.UTF8Encoding]::new($false)) }
+}
+$indexRedirect = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=login.html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hamosa</title></head><body><script>location.replace("login.html")</script><a href="login.html">Continue</a></body></html>'
+[System.IO.File]::WriteAllText((Join-Path $out 'index.html'), $indexRedirect, [System.Text.UTF8Encoding]::new($false))
