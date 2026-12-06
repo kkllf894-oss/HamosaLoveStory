@@ -1,0 +1,29 @@
+{
+  "relationshipStartDate": "2025-11-13",
+  "events": [
+    {
+      "title": "First Conversation",
+      "date": "2025-11-13",
+      "icon": "spark",
+      "description": "😂❤️I will name my son on 13/11/2025"
+    },
+    {
+      "title": "First WhatsApp Chat",
+      "date": "2025-11-18",
+      "icon": "message",
+      "description": "❤️I will never forget her"
+    },
+    {
+      "title": "First Meeting",
+      "date": "2025-12-11",
+      "icon": "flower",
+      "description": "One of the best days of my life 🥰🫡"
+    },
+    {
+      "title": "First \"I Love You\"",
+      "date": null,
+      "icon": "heart",
+      "description": "And that’s, of course, aside from the fact that I loved you even before I saw you 🥰😂"
+    }
+  ]
+}

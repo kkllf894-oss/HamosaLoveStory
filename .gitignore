@@ -2,6 +2,7 @@ bin/
 obj/
 .vs/
 .data-protection/
+PagesSite/build/
 *.user
 *.suo
 *.publishsettings
